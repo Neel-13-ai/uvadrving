@@ -1,11 +1,11 @@
-import 'dart:io';
+﻿import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_dimens.dart';
-import '../../../../core/utils/validators.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_text_field.dart';
+import 'package:uva_admin_app/core/constants/app_colors.dart';
+import 'package:uva_admin_app/core/constants/app_dimens.dart';
+import 'package:uva_admin_app/core/utils/validators.dart';
+import 'package:uva_admin_app/core/widgets/app_button.dart';
+import 'package:uva_admin_app/core/widgets/app_text_field.dart';
 
 class AddGallerySheet extends StatefulWidget {
   final Future<bool> Function({

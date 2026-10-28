@@ -1,7 +1,7 @@
-import 'package:cached_network_image/cached_network_image.dart';
+﻿import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import '../constants/app_colors.dart';
-import '../utils/url_helper.dart';
+import 'package:uva_admin_app/core/constants/app_colors.dart';
+import 'package:uva_admin_app/core/utils/url_helper.dart';
 import 'shimmer_box.dart';
 
 class CachedImageView extends StatelessWidget {

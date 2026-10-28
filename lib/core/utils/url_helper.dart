@@ -1,4 +1,4 @@
-import '../constants/api_endpoints.dart';
+﻿import 'package:uva_admin_app/core/constants/api_endpoints.dart';
 
 class UrlHelper {
   /// Appends baseUrl to relative paths returned by ASP.NET backend (e.g. /uploads/gallery/...)

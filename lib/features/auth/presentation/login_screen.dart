@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_dimens.dart';
-import '../../../../core/utils/validators.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_text_field.dart';
+import 'package:uva_admin_app/core/constants/app_colors.dart';
+import 'package:uva_admin_app/core/constants/app_dimens.dart';
+import 'package:uva_admin_app/core/utils/validators.dart';
+import 'package:uva_admin_app/core/widgets/app_button.dart';
+import 'package:uva_admin_app/core/widgets/app_text_field.dart';
 import '../providers/auth_provider.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -127,7 +127,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             AppTextField(
                               controller: _passwordController,
                               label: 'Password',
-                              hint: '••••••••',
+                              hint: 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢',
                               obscureText: _obscurePassword,
                               prefixIcon: const Icon(Icons.lock_outline, size: 20),
                               suffixIcon: IconButton(
@@ -162,7 +162,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         Icon(Icons.shield_outlined, size: 16, color: AppColors.textTertiary),
                         SizedBox(width: 6),
                         Text(
-                          'Encrypted JWT Session • TLS 1.3',
+                          'Encrypted JWT Session â€¢ TLS 1.3',
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.textSecondary,

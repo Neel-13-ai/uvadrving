@@ -1,6 +1,6 @@
-import 'package:dio/dio.dart';
-import '../constants/api_endpoints.dart';
-import '../storage/secure_storage_service.dart';
+﻿import 'package:dio/dio.dart';
+import 'package:uva_admin_app/core/constants/api_endpoints.dart';
+import 'package:uva_admin_app/core/storage/secure_storage_service.dart';
 import 'app_exceptions.dart';
 import 'auth_interceptor.dart';
 

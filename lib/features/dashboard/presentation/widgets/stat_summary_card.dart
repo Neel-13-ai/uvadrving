@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../../../core/constants/app_dimens.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:uva_admin_app/core/constants/app_dimens.dart';
 
 class StatSummaryCard extends StatelessWidget {
   final String title;

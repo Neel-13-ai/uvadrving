@@ -1,13 +1,13 @@
-import 'dart:io';
+﻿import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_dimens.dart';
-import '../../../../core/utils/url_helper.dart';
-import '../../../../core/utils/validators.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_text_field.dart';
-import '../../models/student_model.dart';
+import 'package:uva_admin_app/core/constants/app_colors.dart';
+import 'package:uva_admin_app/core/constants/app_dimens.dart';
+import 'package:uva_admin_app/core/utils/url_helper.dart';
+import 'package:uva_admin_app/core/utils/validators.dart';
+import 'package:uva_admin_app/core/widgets/app_button.dart';
+import 'package:uva_admin_app/core/widgets/app_text_field.dart';
+import 'package:uva_admin_app/features/students/models/student_model.dart';
 
 class EditStudentSheet extends StatefulWidget {
   final StudentItem item;

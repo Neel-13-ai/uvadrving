@@ -1,5 +1,5 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../auth/providers/auth_provider.dart';
+﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uva_admin_app/features/auth/providers/auth_provider.dart';
 import '../data/student_repository.dart';
 import '../models/student_model.dart';
 
