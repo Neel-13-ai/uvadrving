@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import '../constants/app_colors.dart';
-import '../constants/app_dimens.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:uva_admin_app/core/constants/app_colors.dart';
+import 'package:uva_admin_app/core/constants/app_dimens.dart';
 
 class ErrorStateView extends StatelessWidget {
   final String message;

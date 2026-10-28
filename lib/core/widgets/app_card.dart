@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../constants/app_dimens.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:uva_admin_app/core/constants/app_dimens.dart';
 
 class AppCard extends StatelessWidget {
   final Widget child;

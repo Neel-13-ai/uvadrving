@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_dimens.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/error_state_view.dart';
-import '../../../../core/widgets/shimmer_box.dart';
-import '../../../../core/widgets/status_badge.dart';
+import 'package:uva_admin_app/core/constants/app_colors.dart';
+import 'package:uva_admin_app/core/constants/app_dimens.dart';
+import 'package:uva_admin_app/core/widgets/app_button.dart';
+import 'package:uva_admin_app/core/widgets/app_card.dart';
+import 'package:uva_admin_app/core/widgets/error_state_view.dart';
+import 'package:uva_admin_app/core/widgets/shimmer_box.dart';
+import 'package:uva_admin_app/core/widgets/status_badge.dart';
 import '../models/pricing_model.dart';
 import '../providers/pricing_provider.dart';
 import 'widgets/edit_pricing_dialog.dart';
@@ -19,7 +19,7 @@ class PricingTab extends ConsumerWidget {
     if (rawDate == null) return 'Never updated';
     try {
       final dateTime = DateTime.parse(rawDate);
-      return DateFormat('MMM dd, yyyy • hh:mm a').format(dateTime);
+      return DateFormat('MMM dd, yyyy â€¢ hh:mm a').format(dateTime);
     } catch (_) {
       return rawDate;
     }

@@ -1,5 +1,5 @@
-import 'package:dio/dio.dart';
-import '../storage/secure_storage_service.dart';
+﻿import 'package:dio/dio.dart';
+import 'package:uva_admin_app/core/storage/secure_storage_service.dart';
 
 class AuthInterceptor extends Interceptor {
   final SecureStorageService _storageService;

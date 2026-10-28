@@ -1,16 +1,16 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_dimens.dart';
-import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/cached_image_view.dart';
-import '../../auth/providers/auth_provider.dart';
-import '../../gallery/presentation/widgets/add_gallery_sheet.dart';
-import '../../gallery/providers/gallery_provider.dart';
-import '../../pricing/presentation/widgets/edit_pricing_dialog.dart';
-import '../../pricing/providers/pricing_provider.dart';
-import '../../students/presentation/widgets/add_student_sheet.dart';
-import '../../students/providers/student_provider.dart';
+import 'package:uva_admin_app/core/constants/app_colors.dart';
+import 'package:uva_admin_app/core/constants/app_dimens.dart';
+import 'package:uva_admin_app/core/widgets/app_card.dart';
+import 'package:uva_admin_app/core/widgets/cached_image_view.dart';
+import 'package:uva_admin_app/features/auth/providers/auth_provider.dart';
+import 'package:uva_admin_app/features/gallery/presentation/widgets/add_gallery_sheet.dart';
+import 'package:uva_admin_app/features/gallery/providers/gallery_provider.dart';
+import 'package:uva_admin_app/features/pricing/presentation/widgets/edit_pricing_dialog.dart';
+import 'package:uva_admin_app/features/pricing/providers/pricing_provider.dart';
+import 'package:uva_admin_app/features/students/presentation/widgets/add_student_sheet.dart';
+import 'package:uva_admin_app/features/students/providers/student_provider.dart';
 import 'widgets/stat_summary_card.dart';
 
 class DashboardOverviewTab extends ConsumerWidget {

@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'core/constants/app_colors.dart';
-import 'core/theme/app_theme.dart';
-import 'features/auth/presentation/login_screen.dart';
-import 'features/auth/providers/auth_provider.dart';
-import 'features/dashboard/presentation/main_navigation_screen.dart';
+import 'package:uva_admin_app/core/constants/app_colors.dart';
+import 'package:uva_admin_app/core/theme/app_theme.dart';
+import 'package:uva_admin_app/features/auth/presentation/login_screen.dart';
+import 'package:uva_admin_app/features/auth/providers/auth_provider.dart';
+import 'package:uva_admin_app/features/dashboard/presentation/main_navigation_screen.dart';
 
 class UvaAdminApp extends ConsumerWidget {
   const UvaAdminApp({super.key});

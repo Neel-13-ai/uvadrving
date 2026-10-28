@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/widgets/confirmation_dialog.dart';
-import '../../auth/providers/auth_provider.dart';
-import '../../gallery/presentation/gallery_tab.dart';
-import '../../pricing/presentation/pricing_tab.dart';
-import '../../students/presentation/students_tab.dart';
+import 'package:uva_admin_app/core/constants/app_colors.dart';
+import 'package:uva_admin_app/core/widgets/confirmation_dialog.dart';
+import 'package:uva_admin_app/features/auth/providers/auth_provider.dart';
+import 'package:uva_admin_app/features/gallery/presentation/gallery_tab.dart';
+import 'package:uva_admin_app/features/pricing/presentation/pricing_tab.dart';
+import 'package:uva_admin_app/features/students/presentation/students_tab.dart';
 import 'dashboard_overview_tab.dart';
 
 class MainNavigationScreen extends ConsumerStatefulWidget {
@@ -113,7 +113,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
             accountEmail: Text(
-              '@${user?.userName ?? 'admin'} • Administrator',
+              '@${user?.userName ?? 'admin'} â€¢ Administrator',
               style: const TextStyle(color: Colors.white70, fontSize: 13),
             ),
           ),

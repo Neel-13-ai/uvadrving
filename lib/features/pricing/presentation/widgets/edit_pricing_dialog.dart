@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_dimens.dart';
-import '../../../../core/utils/validators.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_text_field.dart';
-import '../../models/pricing_model.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:uva_admin_app/core/constants/app_colors.dart';
+import 'package:uva_admin_app/core/constants/app_dimens.dart';
+import 'package:uva_admin_app/core/utils/validators.dart';
+import 'package:uva_admin_app/core/widgets/app_button.dart';
+import 'package:uva_admin_app/core/widgets/app_text_field.dart';
+import 'package:uva_admin_app/features/pricing/models/pricing_model.dart';
 
 class EditPricingDialog extends StatefulWidget {
   final PricingModel pricing;

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../constants/app_colors.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:uva_admin_app/core/constants/app_colors.dart';
 
 class StatusBadge extends StatelessWidget {
   final bool isActive;
