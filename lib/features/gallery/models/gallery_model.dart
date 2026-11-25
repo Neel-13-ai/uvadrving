@@ -66,23 +66,5 @@ class GalleryItem {
   }
 }
 
-class GalleryUpdateRequest {
-  final String? title;
-  final String? description;
-  final bool isActive;
-  final int displayOrder;
+// NOTE: GalleryUpdateRequest removed — backend has no update endpoint for Gallery.
 
-  const GalleryUpdateRequest({
-    this.title,
-    this.description,
-    required this.isActive,
-    required this.displayOrder,
-  });
-
-  Map<String, dynamic> toJson() => {
-        if (title != null) 'title': title,
-        if (description != null) 'description': description,
-        'isActive': isActive,
-        'displayOrder': displayOrder,
-      };
-}

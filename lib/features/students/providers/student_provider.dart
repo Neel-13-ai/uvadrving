@@ -1,4 +1,7 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:async';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uva_admin_app/core/network/app_exceptions.dart';
+import 'package:uva_admin_app/core/network/result.dart';
 import 'package:uva_admin_app/features/auth/providers/auth_provider.dart';
 import '../data/student_repository.dart';
 import '../models/student_model.dart';
@@ -8,31 +11,30 @@ final studentRepositoryProvider = Provider<StudentRepository>((ref) {
   return StudentRepository(apiClient);
 });
 
-class StudentNotifier extends Notifier<AsyncValue<List<StudentItem>>> {
-  @override
-  AsyncValue<List<StudentItem>> build() {
-    Future.microtask(() => fetchStudents());
-    return const AsyncValue.loading();
+class StudentNotifier extends AsyncNotifier<List<StudentItem>> {
+  StudentRepository get _repository => ref.read(studentRepositoryProvider);
+
+  Future<List<StudentItem>> _fetchStudents() async {
+    final items = await _repository.getAdminStudents();
+    items.sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
+    return items;
   }
 
-  StudentRepository get _repository => ref.read(studentRepositoryProvider);
+  @override
+  FutureOr<List<StudentItem>> build() async {
+    return _fetchStudents();
+  }
 
   Future<void> fetchStudents() async {
     state = const AsyncValue.loading();
-    try {
-      final items = await _repository.getAdminStudents();
-      items.sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
-      state = AsyncValue.data(items);
-    } catch (e, st) {
-      state = AsyncValue.error(e, st);
-    }
+    state = await AsyncValue.guard(() => _fetchStudents());
   }
 
-  Future<bool> createStudent({
+  Future<Result<void, AppException>> createStudent({
     required String studentName,
     required String description,
     required int displayOrder,
-    required String photoPath,
+    String? photoPath,
   }) async {
     try {
       await _repository.createStudent(
@@ -42,18 +44,21 @@ class StudentNotifier extends Notifier<AsyncValue<List<StudentItem>>> {
         photoPath: photoPath,
       );
       await fetchStudents();
-      return true;
+      return const Success(null);
     } catch (e) {
-      return false;
+      final appEx = e is AppException ? e : AppException(e.toString());
+      return Failure(appEx);
     }
   }
 
-  Future<bool> updateStudent({
+  Future<Result<void, AppException>> updateStudent({
     required int id,
     required String studentName,
     required String description,
     required bool isActive,
     required int displayOrder,
+    String? photoUrl,
+    String? photoFileName,
     String? photoPath,
   }) async {
     try {
@@ -63,16 +68,19 @@ class StudentNotifier extends Notifier<AsyncValue<List<StudentItem>>> {
         description: description,
         isActive: isActive,
         displayOrder: displayOrder,
+        photoUrl: photoUrl,
+        photoFileName: photoFileName,
         photoPath: photoPath,
       );
       await fetchStudents();
-      return true;
+      return const Success(null);
     } catch (e) {
-      return false;
+      final appEx = e is AppException ? e : AppException(e.toString());
+      return Failure(appEx);
     }
   }
 
-  Future<bool> toggleActiveStatus(StudentItem item) async {
+  Future<Result<void, AppException>> toggleActiveStatus(StudentItem item) async {
     try {
       await _repository.updateStudent(
         id: item.studentId,
@@ -80,36 +88,41 @@ class StudentNotifier extends Notifier<AsyncValue<List<StudentItem>>> {
         description: item.description ?? '',
         isActive: !item.isActive,
         displayOrder: item.displayOrder,
+        photoUrl: item.photoUrl,
+        photoFileName: item.photoFileName,
       );
 
-      state.whenData((items) {
-        final updatedList = items.map((i) {
+      final current = state.asData?.value;
+      if (current != null) {
+        state = AsyncValue.data(current.map((i) {
           if (i.studentId == item.studentId) {
             return i.copyWith(isActive: !item.isActive);
           }
           return i;
-        }).toList();
-        state = AsyncValue.data(updatedList);
-      });
-      return true;
+        }).toList());
+      }
+      return const Success(null);
     } catch (e) {
       await fetchStudents();
-      return false;
+      final appEx = e is AppException ? e : AppException(e.toString());
+      return Failure(appEx);
     }
   }
 
-  Future<bool> deleteStudent(int id) async {
+  Future<Result<void, AppException>> deleteStudent(int id) async {
     try {
       await _repository.deleteStudent(id);
-      state.whenData((items) {
-        state = AsyncValue.data(items.where((i) => i.studentId != id).toList());
-      });
-      return true;
+      final current = state.asData?.value;
+      if (current != null) {
+        state = AsyncValue.data(current.where((i) => i.studentId != id).toList());
+      }
+      return const Success(null);
     } catch (e) {
-      return false;
+      final appEx = e is AppException ? e : AppException(e.toString());
+      return Failure(appEx);
     }
   }
 }
 
 final studentNotifierProvider =
-    NotifierProvider<StudentNotifier, AsyncValue<List<StudentItem>>>(StudentNotifier.new);
+    AsyncNotifierProvider<StudentNotifier, List<StudentItem>>(StudentNotifier.new);

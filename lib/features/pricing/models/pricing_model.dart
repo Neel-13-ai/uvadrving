@@ -58,15 +58,18 @@ class PricingUpdateRequest {
   final double pricePerHour;
   final String? courseName;
   final String? currencySymbol;
+  final bool isActive;
 
   const PricingUpdateRequest({
     required this.pricePerHour,
     this.courseName,
     this.currencySymbol,
+    this.isActive = true,
   });
 
   Map<String, dynamic> toJson() => {
         'pricePerHour': pricePerHour,
+        'isActive': isActive,
         if (courseName != null) 'courseName': courseName,
         if (currencySymbol != null) 'currencySymbol': currencySymbol,
       };

@@ -28,7 +28,7 @@ class LoginResponse {
 
   factory LoginResponse.fromJson(Map<String, dynamic> json) {
     return LoginResponse(
-      token: json['token'] as String?,
+      token: (json['token'] ?? json['accessToken']) as String?,
       userId: json['userId'] as int?,
       userName: json['userName'] as String?,
       fullName: json['fullName'] as String?,
@@ -37,6 +37,7 @@ class LoginResponse {
 
   Map<String, dynamic> toJson() => {
         'token': token,
+        'accessToken': token,
         'userId': userId,
         'userName': userName,
         'fullName': fullName,

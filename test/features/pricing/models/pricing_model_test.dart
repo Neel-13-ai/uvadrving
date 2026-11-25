@@ -50,6 +50,7 @@ void main() {
       final json = request.toJson();
       expect(json['pricePerHour'], equals(35.5));
       expect(json['courseName'], equals('Highway Driving'));
+      expect(json['isActive'], isTrue);
       expect(json.containsKey('currencySymbol'), isFalse);
     });
   });

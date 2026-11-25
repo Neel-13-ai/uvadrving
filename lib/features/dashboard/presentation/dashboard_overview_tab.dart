@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uva_admin_app/core/constants/app_colors.dart';
 import 'package:uva_admin_app/core/constants/app_dimens.dart';
@@ -9,16 +9,20 @@ import 'package:uva_admin_app/features/gallery/presentation/widgets/add_gallery_
 import 'package:uva_admin_app/features/gallery/providers/gallery_provider.dart';
 import 'package:uva_admin_app/features/pricing/presentation/widgets/edit_pricing_dialog.dart';
 import 'package:uva_admin_app/features/pricing/providers/pricing_provider.dart';
-import 'package:uva_admin_app/features/students/presentation/widgets/add_student_sheet.dart';
+import 'package:uva_admin_app/features/students/presentation/widgets/student_form_sheet.dart';
 import 'package:uva_admin_app/features/students/providers/student_provider.dart';
 import 'widgets/stat_summary_card.dart';
 
 class DashboardOverviewTab extends ConsumerWidget {
   final void Function(int tabIndex) onNavigateTab;
+  final VoidCallback? onOpenDrawer;
+  final VoidCallback? onLogout;
 
   const DashboardOverviewTab({
     super.key,
     required this.onNavigateTab,
+    this.onOpenDrawer,
+    this.onLogout,
   });
 
   @override
@@ -32,7 +36,22 @@ class DashboardOverviewTab extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: onOpenDrawer != null
+            ? IconButton(
+                icon: const Icon(Icons.menu),
+                tooltip: 'Open Menu',
+                onPressed: onOpenDrawer,
+              )
+            : null,
         title: const Text('Admin Dashboard'),
+        actions: [
+          if (onLogout != null)
+            IconButton(
+              icon: const Icon(Icons.power_settings_new_rounded, color: AppColors.primary),
+              tooltip: 'Sign Out',
+              onPressed: onLogout,
+            ),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: () async {
@@ -194,14 +213,31 @@ class DashboardOverviewTab extends ConsumerWidget {
                   ),
                 ),
 
-                // API Status
-                StatSummaryCard(
-                  title: 'API Status',
-                  value: '13 APIs',
-                  subtitle: 'Production Online',
-                  icon: Icons.cloud_done_rounded,
-                  color: Colors.teal,
-                  onTap: () {},
+                // Active Students Status
+                studentsAsync.when(
+                  loading: () => const StatSummaryCard(
+                    title: 'Active Profiles',
+                    value: '...',
+                    icon: Icons.verified_user_outlined,
+                    color: Colors.teal,
+                  ),
+                  error: (_, _) => const StatSummaryCard(
+                    title: 'Active Profiles',
+                    value: '-',
+                    icon: Icons.verified_user_outlined,
+                    color: AppColors.error,
+                  ),
+                  data: (items) {
+                    final activeCount = items.where((i) => i.isActive).length;
+                    return StatSummaryCard(
+                      title: 'Active Profiles',
+                      value: '$activeCount',
+                      subtitle: 'Published publicly',
+                      icon: Icons.verified_user_outlined,
+                      color: Colors.teal,
+                      onTap: () => onNavigateTab(3),
+                    );
+                  },
                 ),
               ],
             ),
@@ -257,12 +293,14 @@ class DashboardOverviewTab extends ConsumerWidget {
                       showModalBottomSheet(
                         context: context,
                         isScrollControlled: true,
-                        builder: (ctx) => AddStudentSheet(
+                        builder: (ctx) => StudentFormSheet(
                           onSave: ({
+                            int? id,
                             required String studentName,
                             required String description,
                             required int displayOrder,
-                            required String photoPath,
+                            bool isActive = true,
+                            String? photoPath,
                           }) {
                             return ref.read(studentNotifierProvider.notifier).createStudent(
                                   studentName: studentName,

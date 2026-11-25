@@ -7,7 +7,12 @@ class SecureStorageService {
 
   final FlutterSecureStorage _storage;
 
-  SecureStorageService() : _storage = const FlutterSecureStorage();
+  SecureStorageService()
+      : _storage = const FlutterSecureStorage(
+          aOptions: AndroidOptions(
+            resetOnError: true,
+          ),
+        );
 
   Future<void> saveAuthData({
     required String token,

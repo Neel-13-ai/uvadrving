@@ -1,4 +1,4 @@
-﻿import 'package:dio/dio.dart';
+import 'package:dio/dio.dart';
 import 'package:uva_admin_app/core/storage/secure_storage_service.dart';
 
 class AuthInterceptor extends Interceptor {
@@ -25,8 +25,12 @@ class AuthInterceptor extends Interceptor {
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
     if (err.response?.statusCode == 401) {
-      _storageService.clearAuthData();
-      onUnauthorized?.call();
+      final isAuthEndpoint =
+          err.requestOptions.path.toLowerCase().contains('/api/auth/login');
+      if (!isAuthEndpoint) {
+        _storageService.clearAuthData();
+        onUnauthorized?.call();
+      }
     }
     handler.next(err);
   }

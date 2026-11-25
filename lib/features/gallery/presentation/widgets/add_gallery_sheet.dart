@@ -1,14 +1,16 @@
-﻿import 'dart:io';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:uva_admin_app/core/constants/app_colors.dart';
 import 'package:uva_admin_app/core/constants/app_dimens.dart';
+import 'package:uva_admin_app/core/network/app_exceptions.dart';
+import 'package:uva_admin_app/core/network/result.dart';
 import 'package:uva_admin_app/core/utils/validators.dart';
 import 'package:uva_admin_app/core/widgets/app_button.dart';
 import 'package:uva_admin_app/core/widgets/app_text_field.dart';
 
 class AddGallerySheet extends StatefulWidget {
-  final Future<bool> Function({
+  final Future<Result<dynamic, AppException>> Function({
     required String title,
     required String description,
     required int displayOrder,
@@ -71,7 +73,7 @@ class _AddGallerySheetState extends State<AddGallerySheet> {
 
     setState(() => _isLoading = true);
 
-    final success = await widget.onUpload(
+    final result = await widget.onUpload(
       title: _titleController.text.trim(),
       description: _descController.text.trim(),
       displayOrder: int.tryParse(_orderController.text.trim()) ?? 0,
@@ -81,7 +83,7 @@ class _AddGallerySheetState extends State<AddGallerySheet> {
     if (!mounted) return;
     setState(() => _isLoading = false);
 
-    if (success) {
+    if (result.isSuccess) {
       Navigator.of(context).pop(true);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -91,9 +93,11 @@ class _AddGallerySheetState extends State<AddGallerySheet> {
         ),
       );
     } else {
+      final errorMsg =
+          result.errorOrNull?.message ?? 'Failed to upload image. Please try again.';
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Failed to upload image. Please try again.'),
+        SnackBar(
+          content: Text(errorMsg),
           backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
         ),
@@ -107,24 +111,24 @@ class _AddGallerySheetState extends State<AddGallerySheet> {
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
-      child: Container(
-        padding: AppDimens.dialogPadding,
-        decoration: BoxDecoration(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(AppDimens.radiusXl)),
-        ),
-        child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Material(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppDimens.radiusXl)),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: AppDimens.dialogPadding,
+          child: SingleChildScrollView(
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text(
-                      'Upload New Photo',
+                      'Add Gallery',
                       style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                     IconButton(
@@ -202,7 +206,7 @@ class _AddGallerySheetState extends State<AddGallerySheet> {
                 const SizedBox(height: 24),
 
                 AppButton(
-                  text: 'Upload Photo',
+                  text: 'Add Gallery',
                   isLoading: _isLoading,
                   onPressed: _submit,
                   icon: Icons.cloud_upload_outlined,
@@ -212,8 +216,9 @@ class _AddGallerySheetState extends State<AddGallerySheet> {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   void _showImageSourcePicker() {
     showModalBottomSheet(

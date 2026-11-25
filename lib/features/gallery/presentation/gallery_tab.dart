@@ -1,10 +1,9 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uva_admin_app/core/constants/app_colors.dart';
 import 'package:uva_admin_app/core/constants/app_dimens.dart';
 import 'package:uva_admin_app/core/widgets/app_card.dart';
 import 'package:uva_admin_app/core/widgets/cached_image_view.dart';
-import 'package:uva_admin_app/core/widgets/confirmation_dialog.dart';
 import 'package:uva_admin_app/core/widgets/empty_state_view.dart';
 import 'package:uva_admin_app/core/widgets/error_state_view.dart';
 import 'package:uva_admin_app/core/widgets/shimmer_box.dart';
@@ -12,12 +11,18 @@ import 'package:uva_admin_app/core/widgets/status_badge.dart';
 import '../models/gallery_model.dart';
 import '../providers/gallery_provider.dart';
 import 'widgets/add_gallery_sheet.dart';
-import 'widgets/edit_gallery_sheet.dart';
 
 enum GalleryFilter { all, active, inactive }
 
 class GalleryTab extends ConsumerStatefulWidget {
-  const GalleryTab({super.key});
+  final VoidCallback? onOpenDrawer;
+  final VoidCallback? onLogout;
+
+  const GalleryTab({
+    super.key,
+    this.onOpenDrawer,
+    this.onLogout,
+  });
 
   @override
   ConsumerState<GalleryTab> createState() => _GalleryTabState();
@@ -48,68 +53,35 @@ class _GalleryTabState extends ConsumerState<GalleryTab> {
     );
   }
 
-  void _openEditSheet(GalleryItem item) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) => EditGallerySheet(
-        item: item,
-        onSave: ({
-          required int id,
-          String? title,
-          String? description,
-          required bool isActive,
-          required int displayOrder,
-        }) {
-          return ref.read(galleryNotifierProvider.notifier).updateItem(
-                id: id,
-                title: title,
-                description: description,
-                isActive: isActive,
-                displayOrder: displayOrder,
-              );
-        },
-      ),
-    );
-  }
-
-  Future<void> _handleDelete(GalleryItem item) async {
-    final confirmed = await ConfirmationDialog.show(
-      context: context,
-      title: 'Delete Photo',
-      message: 'Are you sure you want to permanently delete "${item.title ?? 'this image'}"? This action cannot be undone.',
-      confirmText: 'Delete',
-      isDestructive: true,
-    );
-
-    if (confirmed) {
-      final success = await ref.read(galleryNotifierProvider.notifier).deleteItem(item.galleryId);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(success ? 'Photo deleted successfully' : 'Failed to delete photo'),
-            backgroundColor: success ? AppColors.success : AppColors.error,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final galleryAsync = ref.watch(galleryNotifierProvider);
 
     return Scaffold(
       appBar: AppBar(
+        leading: widget.onOpenDrawer != null
+            ? IconButton(
+                icon: const Icon(Icons.menu),
+                tooltip: 'Open Menu',
+                onPressed: widget.onOpenDrawer,
+              )
+            : null,
         title: const Text('Gallery Management'),
+        actions: [
+          if (widget.onLogout != null)
+            IconButton(
+              icon: const Icon(Icons.power_settings_new_rounded, color: AppColors.primary),
+              tooltip: 'Sign Out',
+              onPressed: widget.onLogout,
+            ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openAddSheet,
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_a_photo_rounded),
-        label: const Text('Add Photo'),
+        icon: const Icon(Icons.add_photo_alternate_rounded),
+        label: const Text('Add Gallery'),
       ),
       body: RefreshIndicator(
         onRefresh: () => ref.read(galleryNotifierProvider.notifier).fetchGallery(),
@@ -176,12 +148,12 @@ class _GalleryTabState extends ConsumerState<GalleryTab> {
         Expanded(
           child: filteredItems.isEmpty
               ? EmptyStateView(
-                  title: 'No Photos Found',
+                  title: 'No Gallery Items',
                   message: _currentFilter == GalleryFilter.all
-                      ? 'No gallery photos have been uploaded yet.'
-                      : 'No photos match the selected filter.',
+                      ? 'No gallery items have been added yet.'
+                      : 'No items match the selected filter.',
                   icon: Icons.photo_library_outlined,
-                  actionText: _currentFilter == GalleryFilter.all ? 'Upload Photo' : null,
+                  actionText: _currentFilter == GalleryFilter.all ? 'Add Gallery' : null,
                   onAction: _currentFilter == GalleryFilter.all ? _openAddSheet : null,
                 )
               : ListView.builder(
@@ -222,18 +194,13 @@ class _GalleryTabState extends ConsumerState<GalleryTab> {
                     children: [
                       Expanded(
                         child: Text(
-                          item.title ?? 'Untitled Photo',
+                          item.title ?? 'Untitled',
                           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      StatusBadge(
-                        isActive: item.isActive,
-                        onToggle: () {
-                          ref.read(galleryNotifierProvider.notifier).toggleActiveStatus(item);
-                        },
-                      ),
+                      StatusBadge(isActive: item.isActive),
                     ],
                   ),
                   const SizedBox(height: 4),
@@ -248,38 +215,16 @@ class _GalleryTabState extends ConsumerState<GalleryTab> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          'Order: ${item.displayOrder}',
-                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.edit_outlined, size: 20),
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(),
-                            onPressed: () => _openEditSheet(item),
-                          ),
-                          const SizedBox(width: 12),
-                          IconButton(
-                            icon: const Icon(Icons.delete_outline, size: 20, color: AppColors.error),
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(),
-                            onPressed: () => _handleDelete(item),
-                          ),
-                        ],
-                      ),
-                    ],
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      'Order: ${item.displayOrder}',
+                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ],
               ),

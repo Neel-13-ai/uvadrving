@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uva_admin_app/core/constants/app_colors.dart';
 import 'package:uva_admin_app/core/constants/app_dimens.dart';
@@ -11,13 +11,19 @@ import 'package:uva_admin_app/core/widgets/shimmer_box.dart';
 import 'package:uva_admin_app/core/widgets/status_badge.dart';
 import '../models/student_model.dart';
 import '../providers/student_provider.dart';
-import 'widgets/add_student_sheet.dart';
-import 'widgets/edit_student_sheet.dart';
+import 'widgets/student_form_sheet.dart';
 
 enum StudentFilter { all, active, inactive }
 
 class StudentsTab extends ConsumerStatefulWidget {
-  const StudentsTab({super.key});
+  final VoidCallback? onOpenDrawer;
+  final VoidCallback? onLogout;
+
+  const StudentsTab({
+    super.key,
+    this.onOpenDrawer,
+    this.onLogout,
+  });
 
   @override
   ConsumerState<StudentsTab> createState() => _StudentsTabState();
@@ -38,12 +44,14 @@ class _StudentsTabState extends ConsumerState<StudentsTab> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (ctx) => AddStudentSheet(
+      builder: (ctx) => StudentFormSheet(
         onSave: ({
+          int? id,
           required String studentName,
           required String description,
           required int displayOrder,
-          required String photoPath,
+          bool isActive = true,
+          String? photoPath,
         }) {
           return ref.read(studentNotifierProvider.notifier).createStudent(
                 studentName: studentName,
@@ -60,23 +68,24 @@ class _StudentsTabState extends ConsumerState<StudentsTab> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (ctx) => EditStudentSheet(
-        item: item,
+      builder: (ctx) => StudentFormSheet(
+        initialItem: item,
         onSave: ({
-          required int id,
+          int? id,
           required String studentName,
           required String description,
-          required bool isActive,
           required int displayOrder,
+          bool isActive = true,
           String? photoPath,
         }) {
           return ref.read(studentNotifierProvider.notifier).updateStudent(
-                id: id,
+                id: item.studentId,
                 studentName: studentName,
                 description: description,
                 isActive: isActive,
                 displayOrder: displayOrder,
-                photoPath: photoPath,
+                photoUrl: item.photoUrl,
+                photoFileName: item.photoFileName,
               );
         },
       ),
@@ -93,15 +102,26 @@ class _StudentsTabState extends ConsumerState<StudentsTab> {
     );
 
     if (confirmed) {
-      final success = await ref.read(studentNotifierProvider.notifier).deleteStudent(item.studentId);
+      final result = await ref.read(studentNotifierProvider.notifier).deleteStudent(item.studentId);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(success ? 'Student removed successfully' : 'Failed to delete student'),
-            backgroundColor: success ? AppColors.success : AppColors.error,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        if (result.isSuccess) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Student removed successfully'),
+              backgroundColor: AppColors.success,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        } else {
+          final errorMsg = result.errorOrNull?.message ?? 'Failed to delete student';
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(errorMsg),
+              backgroundColor: AppColors.error,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
       }
     }
   }
@@ -112,7 +132,27 @@ class _StudentsTabState extends ConsumerState<StudentsTab> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: widget.onOpenDrawer != null
+            ? IconButton(
+                icon: const Icon(Icons.menu),
+                tooltip: 'Open Menu',
+                onPressed: widget.onOpenDrawer,
+              )
+            : null,
         title: const Text('Students & Reviews'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.person_add_rounded, color: AppColors.primary),
+            tooltip: 'Add Student',
+            onPressed: _openAddSheet,
+          ),
+          if (widget.onLogout != null)
+            IconButton(
+              icon: const Icon(Icons.power_settings_new_rounded, color: AppColors.primary),
+              tooltip: 'Sign Out',
+              onPressed: widget.onLogout,
+            ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openAddSheet,
@@ -252,6 +292,7 @@ class _StudentsTabState extends ConsumerState<StudentsTab> {
               width: 70,
               height: 70,
               borderRadius: 35,
+              placeholderIcon: Icons.person_rounded,
             ),
             const SizedBox(width: 14),
 
@@ -272,8 +313,19 @@ class _StudentsTabState extends ConsumerState<StudentsTab> {
                       ),
                       StatusBadge(
                         isActive: item.isActive,
-                        onToggle: () {
-                          ref.read(studentNotifierProvider.notifier).toggleActiveStatus(item);
+                        onToggle: () async {
+                          final res = await ref
+                              .read(studentNotifierProvider.notifier)
+                              .toggleActiveStatus(item);
+                          if (res.isFailure && mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(res.errorOrNull?.message ?? 'Failed to update status'),
+                                backgroundColor: AppColors.error,
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          }
                         },
                       ),
                     ],
@@ -285,7 +337,7 @@ class _StudentsTabState extends ConsumerState<StudentsTab> {
                       style: const TextStyle(
                         fontSize: 13,
                         fontStyle: FontStyle.italic,
-                        color: AppColors.textSecondaryLight,
+                        color: AppColors.textSecondary,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,

@@ -1,4 +1,4 @@
-﻿import 'package:dio/dio.dart';
+import 'package:dio/dio.dart';
 import 'package:uva_admin_app/core/constants/api_endpoints.dart';
 import 'package:uva_admin_app/core/network/api_client.dart';
 import '../models/gallery_model.dart';
@@ -27,10 +27,11 @@ class GalleryRepository {
     try {
       final fileName = imagePath.split(RegExp(r'[/\\]')).last;
       final formData = FormData.fromMap({
-        'Title': title,
-        'Description': description,
-        'DisplayOrder': displayOrder.toString(),
-        'Image': await MultipartFile.fromFile(imagePath, filename: fileName),
+        'records[0].title': title,
+        'records[0].description': description,
+        'records[0].displayOrder': displayOrder.toString(),
+        'records[0].isActive': 'true',
+        'records[0].file': await MultipartFile.fromFile(imagePath, filename: fileName),
       });
 
       await _apiClient.dio.post(
@@ -42,22 +43,6 @@ class GalleryRepository {
     }
   }
 
-  Future<void> updateGalleryItem(int id, GalleryUpdateRequest request) async {
-    try {
-      await _apiClient.dio.put(
-        ApiEndpoints.updateGallery(id),
-        data: request.toJson(),
-      );
-    } catch (e) {
-      throw _apiClient.handleError(e);
-    }
-  }
-
-  Future<void> deleteGalleryItem(int id) async {
-    try {
-      await _apiClient.dio.delete(ApiEndpoints.deleteGallery(id));
-    } catch (e) {
-      throw _apiClient.handleError(e);
-    }
-  }
+  // NOTE: Backend does not expose update or delete endpoints for Gallery.
+  // Only GET (list) and POST (create) are available per Swagger spec.
 }

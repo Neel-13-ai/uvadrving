@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:uva_admin_app/core/constants/app_colors.dart';
@@ -13,13 +13,20 @@ import '../providers/pricing_provider.dart';
 import 'widgets/edit_pricing_dialog.dart';
 
 class PricingTab extends ConsumerWidget {
-  const PricingTab({super.key});
+  final VoidCallback? onOpenDrawer;
+  final VoidCallback? onLogout;
+
+  const PricingTab({
+    super.key,
+    this.onOpenDrawer,
+    this.onLogout,
+  });
 
   String _formatDate(String? rawDate) {
     if (rawDate == null) return 'Never updated';
     try {
       final dateTime = DateTime.parse(rawDate);
-      return DateFormat('MMM dd, yyyy â€¢ hh:mm a').format(dateTime);
+      return DateFormat('MMM dd, yyyy • hh:mm a').format(dateTime);
     } catch (_) {
       return rawDate;
     }
@@ -53,7 +60,22 @@ class PricingTab extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: onOpenDrawer != null
+            ? IconButton(
+                icon: const Icon(Icons.menu),
+                tooltip: 'Open Menu',
+                onPressed: onOpenDrawer,
+              )
+            : null,
         title: const Text('Course Pricing'),
+        actions: [
+          if (onLogout != null)
+            IconButton(
+              icon: const Icon(Icons.power_settings_new_rounded, color: AppColors.primary),
+              tooltip: 'Sign Out',
+              onPressed: onLogout,
+            ),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: () => ref.read(pricingNotifierProvider.notifier).fetchPricing(),
@@ -169,13 +191,13 @@ class PricingTab extends ConsumerWidget {
               const SizedBox(height: 20),
               Row(
                 children: [
-                  const Icon(Icons.history_rounded, size: 16, color: AppColors.textSecondaryLight),
+                  const Icon(Icons.history_rounded, size: 16, color: AppColors.textSecondary),
                   const SizedBox(width: 6),
                   Text(
                     'Last Updated: ${_formatDate(pricing.updatedAt)}',
                     style: const TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondaryLight,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],

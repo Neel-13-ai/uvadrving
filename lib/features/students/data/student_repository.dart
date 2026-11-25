@@ -1,4 +1,4 @@
-﻿import 'package:dio/dio.dart';
+import 'package:dio/dio.dart';
 import 'package:uva_admin_app/core/constants/api_endpoints.dart';
 import 'package:uva_admin_app/core/network/api_client.dart';
 import '../models/student_model.dart';
@@ -22,16 +22,22 @@ class StudentRepository {
     required String studentName,
     required String description,
     required int displayOrder,
-    required String photoPath,
+    String? photoPath,
   }) async {
     try {
-      final fileName = photoPath.split(RegExp(r'[/\\]')).last;
-      final formData = FormData.fromMap({
+      final map = <String, dynamic>{
         'StudentName': studentName,
         'Description': description,
         'DisplayOrder': displayOrder.toString(),
-        'Photo': await MultipartFile.fromFile(photoPath, filename: fileName),
-      });
+        'IsActive': 'true',
+      };
+
+      if (photoPath != null && photoPath.isNotEmpty) {
+        final fileName = photoPath.split(RegExp(r'[/\\]')).last;
+        map['Photo'] = await MultipartFile.fromFile(photoPath, filename: fileName);
+      }
+
+      final formData = FormData.fromMap(map);
 
       await _apiClient.dio.post(
         ApiEndpoints.createStudent,
@@ -48,26 +54,23 @@ class StudentRepository {
     required String description,
     required bool isActive,
     required int displayOrder,
+    String? photoUrl,
+    String? photoFileName,
     String? photoPath,
   }) async {
     try {
-      final map = <String, dynamic>{
-        'StudentName': studentName,
-        'Description': description,
-        'IsActive': isActive.toString(),
-        'DisplayOrder': displayOrder.toString(),
+      final data = <String, dynamic>{
+        'studentName': studentName,
+        'description': description,
+        'isActive': isActive,
+        'displayOrder': displayOrder,
+        if (photoUrl != null && photoUrl.isNotEmpty) 'photoUrl': photoUrl,
+        if (photoFileName != null && photoFileName.isNotEmpty) 'photoFileName': photoFileName,
       };
 
-      if (photoPath != null && photoPath.isNotEmpty) {
-        final fileName = photoPath.split(RegExp(r'[/\\]')).last;
-        map['Photo'] = await MultipartFile.fromFile(photoPath, filename: fileName);
-      }
-
-      final formData = FormData.fromMap(map);
-
-      await _apiClient.dio.put(
+      await _apiClient.dio.post(
         ApiEndpoints.updateStudent(id),
-        data: formData,
+        data: data,
       );
     } catch (e) {
       throw _apiClient.handleError(e);
@@ -76,7 +79,7 @@ class StudentRepository {
 
   Future<void> deleteStudent(int id) async {
     try {
-      await _apiClient.dio.delete(ApiEndpoints.deleteStudent(id));
+      await _apiClient.dio.post(ApiEndpoints.deleteStudent(id));
     } catch (e) {
       throw _apiClient.handleError(e);
     }

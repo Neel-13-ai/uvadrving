@@ -26,6 +26,28 @@ void main() {
       expect(student.displayOrder, equals(1));
     });
 
+    test('fromJson deserializes properly with null photoUrl', () {
+      final json = {
+        'studentId': 203,
+        'studentName': 'Sam Taylor',
+        'description': null,
+        'photoFileName': null,
+        'photoUrl': null,
+        'isActive': true,
+        'displayOrder': 2,
+        'createdAt': '2026-10-28T08:00:00Z',
+        'updatedAt': null,
+      };
+
+      final student = StudentItem.fromJson(json);
+
+      expect(student.studentId, equals(203));
+      expect(student.studentName, equals('Sam Taylor'));
+      expect(student.description, isNull);
+      expect(student.photoUrl, equals(''));
+      expect(student.photoFileName, isNull);
+    });
+
     test('toJson produces expected map', () {
       const student = StudentItem(
         studentId: 202,

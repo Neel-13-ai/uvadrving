@@ -1,4 +1,7 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:async';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uva_admin_app/core/network/app_exceptions.dart';
+import 'package:uva_admin_app/core/network/result.dart';
 import 'package:uva_admin_app/features/auth/providers/auth_provider.dart';
 import '../data/gallery_repository.dart';
 import '../models/gallery_model.dart';
@@ -8,27 +11,26 @@ final galleryRepositoryProvider = Provider<GalleryRepository>((ref) {
   return GalleryRepository(apiClient);
 });
 
-class GalleryNotifier extends Notifier<AsyncValue<List<GalleryItem>>> {
-  @override
-  AsyncValue<List<GalleryItem>> build() {
-    Future.microtask(() => fetchGallery());
-    return const AsyncValue.loading();
+class GalleryNotifier extends AsyncNotifier<List<GalleryItem>> {
+  GalleryRepository get _repository => ref.read(galleryRepositoryProvider);
+
+  Future<List<GalleryItem>> _fetchGallery() async {
+    final items = await _repository.getAdminGallery();
+    items.sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
+    return items;
   }
 
-  GalleryRepository get _repository => ref.read(galleryRepositoryProvider);
+  @override
+  FutureOr<List<GalleryItem>> build() async {
+    return _fetchGallery();
+  }
 
   Future<void> fetchGallery() async {
     state = const AsyncValue.loading();
-    try {
-      final items = await _repository.getAdminGallery();
-      items.sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
-      state = AsyncValue.data(items);
-    } catch (e, st) {
-      state = AsyncValue.error(e, st);
-    }
+    state = await AsyncValue.guard(() => _fetchGallery());
   }
 
-  Future<bool> uploadItem({
+  Future<Result<void, AppException>> uploadItem({
     required String title,
     required String description,
     required int displayOrder,
@@ -42,72 +44,16 @@ class GalleryNotifier extends Notifier<AsyncValue<List<GalleryItem>>> {
         imagePath: imagePath,
       );
       await fetchGallery();
-      return true;
+      return const Success(null);
     } catch (e) {
-      return false;
+      final appEx = e is AppException ? e : AppException(e.toString());
+      return Failure(appEx);
     }
   }
 
-  Future<bool> updateItem({
-    required int id,
-    String? title,
-    String? description,
-    required bool isActive,
-    required int displayOrder,
-  }) async {
-    try {
-      final request = GalleryUpdateRequest(
-        title: title,
-        description: description,
-        isActive: isActive,
-        displayOrder: displayOrder,
-      );
-      await _repository.updateGalleryItem(id, request);
-      await fetchGallery();
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  Future<bool> toggleActiveStatus(GalleryItem item) async {
-    try {
-      final request = GalleryUpdateRequest(
-        title: item.title,
-        description: item.description,
-        isActive: !item.isActive,
-        displayOrder: item.displayOrder,
-      );
-      await _repository.updateGalleryItem(item.galleryId, request);
-
-      state.whenData((items) {
-        final updatedList = items.map((i) {
-          if (i.galleryId == item.galleryId) {
-            return i.copyWith(isActive: !item.isActive);
-          }
-          return i;
-        }).toList();
-        state = AsyncValue.data(updatedList);
-      });
-      return true;
-    } catch (e) {
-      await fetchGallery();
-      return false;
-    }
-  }
-
-  Future<bool> deleteItem(int id) async {
-    try {
-      await _repository.deleteGalleryItem(id);
-      state.whenData((items) {
-        state = AsyncValue.data(items.where((i) => i.galleryId != id).toList());
-      });
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
+  // NOTE: Backend does not expose update or delete endpoints for Gallery.
+  // Only GET (list) and POST (create with file) are available.
 }
 
 final galleryNotifierProvider =
-    NotifierProvider<GalleryNotifier, AsyncValue<List<GalleryItem>>>(GalleryNotifier.new);
+    AsyncNotifierProvider<GalleryNotifier, List<GalleryItem>>(GalleryNotifier.new);

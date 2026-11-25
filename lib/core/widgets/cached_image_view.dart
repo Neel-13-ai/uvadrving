@@ -1,4 +1,4 @@
-﻿import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:uva_admin_app/core/constants/app_colors.dart';
 import 'package:uva_admin_app/core/utils/url_helper.dart';
@@ -10,6 +10,8 @@ class CachedImageView extends StatelessWidget {
   final double? height;
   final BoxFit fit;
   final double borderRadius;
+  final IconData placeholderIcon;
+  final Map<String, String>? httpHeaders;
 
   const CachedImageView({
     super.key,
@@ -18,6 +20,8 @@ class CachedImageView extends StatelessWidget {
     this.height,
     this.fit = BoxFit.cover,
     this.borderRadius = 8.0,
+    this.placeholderIcon = Icons.image_outlined,
+    this.httpHeaders,
   });
 
   @override
@@ -35,6 +39,11 @@ class CachedImageView extends StatelessWidget {
         width: width,
         height: height,
         fit: fit,
+        httpHeaders: httpHeaders ??
+            const {
+              'User-Agent':
+                  'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Mobile Safari/537.36',
+            },
         placeholder: (context, url) => ShimmerBox(
           width: width ?? double.infinity,
           height: height ?? double.infinity,
@@ -53,11 +62,11 @@ class CachedImageView extends StatelessWidget {
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(borderRadius),
       ),
-      child: const Center(
+      child: Center(
         child: Icon(
-          Icons.image_not_supported_outlined,
+          placeholderIcon,
           color: AppColors.textSecondaryLight,
-          size: 28,
+          size: (width != null && width! < 50) ? 20 : 28,
         ),
       ),
     );

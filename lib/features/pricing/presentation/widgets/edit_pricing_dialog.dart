@@ -1,6 +1,8 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:uva_admin_app/core/constants/app_colors.dart';
 import 'package:uva_admin_app/core/constants/app_dimens.dart';
+import 'package:uva_admin_app/core/network/app_exceptions.dart';
+import 'package:uva_admin_app/core/network/result.dart';
 import 'package:uva_admin_app/core/utils/validators.dart';
 import 'package:uva_admin_app/core/widgets/app_button.dart';
 import 'package:uva_admin_app/core/widgets/app_text_field.dart';
@@ -8,7 +10,7 @@ import 'package:uva_admin_app/features/pricing/models/pricing_model.dart';
 
 class EditPricingDialog extends StatefulWidget {
   final PricingModel pricing;
-  final Future<bool> Function({
+  final Future<Result<dynamic, AppException>> Function({
     required int id,
     required double pricePerHour,
     String? courseName,
@@ -53,7 +55,7 @@ class _EditPricingDialogState extends State<EditPricingDialog> {
 
     setState(() => _isLoading = true);
 
-    final success = await widget.onSave(
+    final result = await widget.onSave(
       id: widget.pricing.pricingId,
       pricePerHour: double.parse(_priceController.text.trim()),
       courseName: _courseNameController.text.trim(),
@@ -63,7 +65,7 @@ class _EditPricingDialogState extends State<EditPricingDialog> {
     if (!mounted) return;
     setState(() => _isLoading = false);
 
-    if (success) {
+    if (result.isSuccess) {
       Navigator.of(context).pop(true);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -73,9 +75,11 @@ class _EditPricingDialogState extends State<EditPricingDialog> {
         ),
       );
     } else {
+      final message =
+          result.errorOrNull?.message ?? 'Failed to update pricing. Please try again.';
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Failed to update pricing. Please try again.'),
+        SnackBar(
+          content: Text(message),
           backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
         ),
