@@ -12,6 +12,9 @@ class SecureStorageService {
           aOptions: AndroidOptions(
             resetOnError: true,
           ),
+          iOptions: IOSOptions(
+            accessibility: KeychainAccessibility.first_unlock,
+          ),
         );
 
   Future<void> saveAuthData({
