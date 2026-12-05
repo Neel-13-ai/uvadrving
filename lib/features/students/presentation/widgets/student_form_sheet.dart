@@ -313,7 +313,13 @@ class _StudentFormSheetState extends State<StudentFormSheet> {
                           ),
                           Switch(
                             value: _isActive,
-                            activeThumbColor: AppColors.primary,
+                            activeTrackColor: AppColors.primary.withValues(alpha: 0.45),
+                            thumbColor: WidgetStateProperty.resolveWith((states) {
+                              if (states.contains(WidgetState.selected)) {
+                                return AppColors.primary;
+                              }
+                              return null;
+                            }),
                             onChanged: (val) => setState(() => _isActive = val),
                           ),
                         ],
